@@ -721,7 +721,7 @@ end
 def prompt_tiles(ruleset, name)
   def prompt_tile(name, rotated, mirrored)
     puts
-    ascii = prompt_ascii("tile #{name}")
+    ascii = prompt_ascii("tile #{name}", false)
     case rotated
     when :"4"
       print "tile rotated clockwise: "
@@ -1167,7 +1167,7 @@ if $0 == __FILE__
         next
       end
       tiles = prompt_tiles ruleset, $1
-      error = tiles.map(&:name) & (ruleset.tileset | ruleset.groups).map(&:name)
+      error = tiles.map(&:name) & (ruleset.tileset | ruleset.tile_groups).map(&:name)
       if error.empty?
         ruleset.tileset += tiles
         tiles.each do |tile|
