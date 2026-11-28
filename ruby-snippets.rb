@@ -1085,7 +1085,8 @@ def gen_palette n_colors, adjacencies, collinearities
   end
 rescue Interrupt, IRB::Abort
   puts
-  c.each{print "#%02x%02x%02x;" % _1.map{|x| (127.5 * (x + 1)).round}}
+  puts
+  c.each{puts "\e[48;2;%d;%d;%dm  \e[0m #%02x%02x%02x;" % (_1*2).map{|x| (127.5 * (x + 1)).round}}
   nil
 end
 
