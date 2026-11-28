@@ -1018,7 +1018,7 @@ def gen_palette n_colors, adjacencies, collinearities
   # using redmean from https://en.m.wikipedia.org/wiki/Color_difference#sRGB
   # caused unstability. Switched to constant weights instead.
   c = n_colors.times.map{[rand - 0.5, rand - 0.5, rand - 0.5]}
-  (1 .. 8092).each do |t|
+  (1 ..).each do |t|
     deltas = c.map{[0, 0, 0]}
     (0 ... n_colors - 1).each do |i|
       (i + 1 ... n_colors).each do |j|
@@ -1083,9 +1083,6 @@ def gen_palette n_colors, adjacencies, collinearities
     print "\n\e[A"
     puts if t & t - 1 == 0
   end
-  puts
-  c.each{print "#%02x%02x%02x;" % _1.map{|x| (127.5 * (x + 1)).round}}
-  nil
 rescue Interrupt, IRB::Abort
   puts
   c.each{print "#%02x%02x%02x;" % _1.map{|x| (127.5 * (x + 1)).round}}
