@@ -910,6 +910,7 @@ Reverse = Struct.new(:inner)
 
 def generate ruleset, method, w, h, seeded, quiet = 2, tiles, tiles_priority
   tile_groups = ruleset.tile_groups.sort_by{_1.tiles.digits(2).count(1)}
+  possible_tiles = ruleset.possible_tiles
   render = proc do |board, n, d, diff = nil, hl: false|
     print "\e[H\e[?25l"
     full_draw = diff.nil?
@@ -920,20 +921,21 @@ def generate ruleset, method, w, h, seeded, quiet = 2, tiles, tiles_priority
       (0 ... th).each do |ty|
         print "\e[#{th * y + ty + 1};#{diff[0] * tw + 1}H"
         print (diff[0] .. diff[1]).map{|x|
-          n_tiles = board[y][x].digits(2).count(1)
+          tiles = board[y][x] & possible_tiles
+          n_tiles = tiles.digits(2).count(1)
           if n_tiles == 1
-            ruleset.unpack_tiles(board[y][x])[0].ascii[ty]
+            ruleset.unpack_tiles(tiles)[0].ascii[ty]
           else
-            group = tile_groups.find{|tg| !tg.ascii.nil? && board[y][x] & ~tg.tiles == 0} if board[y][x] != 0
+            group = tile_groups.find{|tg| !tg.ascii.nil? && tiles & ~tg.tiles == 0} if tiles != 0
             if group
               group.ascii[ty]
             else
-              rgb = if n_tiles == ruleset.tileset.length
+              rgb = if n_tiles == possible_tiles.digits(2).count(1)
                       64
                     else
-                      (255 * (2 - n_tiles.fdiv(ruleset.tileset.length)) / 2).to_i
+                      (255 - 160 * (n_tiles.fdiv(possible_tiles.digits(2).count(1)))).to_i
                     end
-              str = [board[y][x].digits(2).count(1), 10 ** tw - 1].min.to_s.rjust(tw)
+              str = [tiles.digits(2).count(1), 10 ** tw - 1].min.to_s.rjust(tw)
               "\e[38;2;#{rgb};#{rgb};#{rgb}m#{str}\e[0m"
             end
           end
@@ -954,7 +956,6 @@ def generate ruleset, method, w, h, seeded, quiet = 2, tiles, tiles_priority
   end
 
   randomization = nil
-  possible_tiles = ruleset.possible_tiles
   ruled_out_buffer = []
   reverse_method = method.is_a? Reverse
   method = method.inner if reverse_method
